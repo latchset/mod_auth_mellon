@@ -107,6 +107,11 @@ int am_validate_redirect_url(request_rec *r, const char *url)
     apr_uri_t uri;
     int ret;
 
+    ret = am_check_url(r, url);
+    if (ret != OK) {
+        return ret;
+    }
+
     ret = apr_uri_parse(r->pool, url, &uri);
     if (ret != APR_SUCCESS) {
         AM_LOG_RERROR(APLOG_MARK, APLOG_ERR, 0, r,
@@ -141,6 +146,12 @@ int am_validate_redirect_url(request_rec *r, const char *url)
 
         while (*p == ' ' || *p == '\t') {
             p++;
+        }
+        if (p != url) {
+            AM_LOG_RERROR(APLOG_MARK, APLOG_ERR, 0, r,
+                          "Preventing redirect with leading whitespace: %s",
+                          url);
+            return HTTP_BAD_REQUEST;
         }
         if (p[0] == '/' && p[1] == '/') {
             AM_LOG_RERROR(APLOG_MARK, APLOG_ERR, 0, r,
