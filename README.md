@@ -964,11 +964,8 @@ Editing, appending, and overwriting headers is possible in other cases.
 
 ## Reporting security vulnerabilities
 
-For reporting security vulnerabilities in mod_auth_mellon, please contact
-the maintainers directly at the following email address:
-
-  jhrozek@redhat.com
-  simo@redhat.com
+For reporting security vulnerabilities in mod_auth_mellon, please 
+use the github security reporting feature.
 
 This allows us to coordinate the disclosure of the vulnerability with the
 fixes for the vulnerability.
