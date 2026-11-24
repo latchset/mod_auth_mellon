@@ -133,6 +133,21 @@ int am_validate_redirect_url(request_rec *r, const char *url)
     }
 
     if (!uri.hostname) {
+        /* No hostname was parsed, so this looks like a relative reference.
+         * That is only true if the user agent parses it the same way: leading
+         * whitespace is stripped from the Location header value, so
+         * " //evil.example.com" is received as a network-path reference. */
+        const char *p = url;
+
+        while (*p == ' ' || *p == '\t') {
+            p++;
+        }
+        if (p[0] == '/' && p[1] == '/') {
+            AM_LOG_RERROR(APLOG_MARK, APLOG_ERR, 0, r,
+                          "Preventing redirect to a network-path reference"
+                          " with no parsable hostname: %s", url);
+            return HTTP_BAD_REQUEST;
+        }
         return OK; /* No hostname to check. */
     }
 
@@ -945,6 +960,15 @@ int am_check_url(request_rec *r, const char *url)
                           "Backslash character detected in URL.");
             return HTTP_BAD_REQUEST;
         }
+    }
+
+    if (*url == ' ' || *url == '\t') {
+        /* Leading whitespace is discarded by user agents when they parse the
+         * Location header, so it must not be allowed to displace the prefix
+         * test below. */
+        AM_LOG_RERROR(APLOG_MARK, APLOG_ERR, HTTP_BAD_REQUEST, r,
+                      "URL starts with whitespace.");
+        return HTTP_BAD_REQUEST;
     }
 
     if (strstr(url, "///") == url) {
