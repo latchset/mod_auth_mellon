@@ -1,3 +1,25 @@
+Version 0.19.2
+---------------------------------------------------------------------------
+
+Security fixes:
+
+* [CVE-2026-133166] Redirect URL validation bypass
+
+  User agents discard leading whitespace from Location headers, which
+  allows URLs such as " //evil.example.com" to bypass redirect validation
+  and be treated as network-path references by browsers.
+
+  This version fixes that issue by rejecting redirect URLs with leading
+  whitespace, decoding ReturnTo before character validation in invalidate
+  requests, and strengthening redirect URL validation.
+
+Bug fixes:
+
+* Accept hyphens in host names in mellon_create_metadata.sh.
+
+* Documentation updates and improvements.
+
+
 Version 0.19.1
 ---------------------------------------------------------------------------
 
