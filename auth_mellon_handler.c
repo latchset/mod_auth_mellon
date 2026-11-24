@@ -930,18 +930,18 @@ static int am_handle_invalidate_request(request_rec *r)
         goto exit;
     }
 
-    /* Check for bad characters in ReturnTo. */
-    res = am_check_url(r, return_to);
+    res = am_urldecode(return_to);
     if (res != OK) {
+        AM_LOG_RERROR(APLOG_MARK, APLOG_ERR, res, r,
+                      "Could not urldecode ReturnTo value in invalidate"
+                      " response.");
         rc = HTTP_BAD_REQUEST;
         goto exit;
     }
 
-    res = am_urldecode(return_to);
+    /* Check for bad characters in ReturnTo. */
+    res = am_check_url(r, return_to);
     if (res != OK) {
-        AM_LOG_RERROR(APLOG_MARK, APLOG_ERR, rc, r,
-                      "Could not urldecode ReturnTo value in invalidate"
-                      " response.");
         rc = HTTP_BAD_REQUEST;
         goto exit;
     }
